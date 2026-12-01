@@ -22,10 +22,7 @@ function makeGetTagGraphUsecase({ dataAccess }) {
     const visibleRefs = references.filter((r) => visibleTagIds.has(r.tagId));
 
     if (visibleRefs.length === 0) {
-      return {
-        nodes: tags.map((t) => buildTagNode(t)),
-        links: [],
-      };
+      return { nodes: [], links: [] };
     }
 
     // Collect entity ids per entity type to batch-fetch labels
