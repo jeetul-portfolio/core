@@ -22,10 +22,7 @@ function makeGetTagGraphUsecase({ dataAccess }) {
     const visibleRefs = references.filter((r) => visibleTagIds.has(r.tagId));
 
     if (visibleRefs.length === 0) {
-      return {
-        nodes: tags.map((t) => buildTagNode(t)),
-        links: [],
-      };
+      return { nodes: [], links: [] };
     }
 
     // Collect entity ids per entity type to batch-fetch labels
@@ -36,10 +33,7 @@ function makeGetTagGraphUsecase({ dataAccess }) {
     const nodeSet = new Map();
     const links = [];
 
-    for (const tag of tags) {
-      const nodeId = `tag-${tag.id}`;
-      nodeSet.set(nodeId, buildTagNode(tag));
-    }
+    const tagsById = new Map(tags.map((tag) => [tag.id, tag]));
 
     for (const ref of visibleRefs) {
       const tagNodeId = `tag-${ref.tagId}`;
@@ -48,6 +42,12 @@ function makeGetTagGraphUsecase({ dataAccess }) {
       // Only add entity node if we have a label for it (entity still exists)
       const entity = entityLabelMap[ref.entityType]?.[ref.entityId];
       if (!entity?.label) continue;
+
+      const tag = tagsById.get(ref.tagId);
+      if (!tag) continue;
+      if (!nodeSet.has(tagNodeId)) {
+        nodeSet.set(tagNodeId, buildTagNode(tag));
+      }
 
       if (!nodeSet.has(entityNodeId)) {
         nodeSet.set(entityNodeId, {
@@ -112,7 +112,7 @@ async function resolveEntityLabels(entityMap, dataAccess) {
 async function fetchArticleLabels(dataAccess, ids) {
   if (!ids.length) return [];
   try {
-    const rows = await dataAccess.articles.getArticlesByIds({ ids, includeDrafts: true });
+    const rows = await dataAccess.articles.getArticlesByIds({ ids, includeDrafts: false });
     return rows.map((r) => ({ id: r.id, label: r.title, slug: buildSlug(r.title) }));
   } catch {
     return [];
