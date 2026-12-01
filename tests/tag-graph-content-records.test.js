@@ -29,3 +29,36 @@ test('tag graph project and experience nodes carry label and slug for routing', 
   assert.equal(nodes.some((n) => n.id === 'project-99'), false);
   assert.equal(links.length, 2);
 });
+
+test('tag graph includes only tags connected to published articles', async () => {
+  let articleQuery;
+  const dataAccess = {
+    tags: {
+      getTagGraph: async () => ({
+        tags: [
+          { id: 1, name: 'published-tag', slug: 'published-tag' },
+          { id: 2, name: 'draft-only-tag', slug: 'draft-only-tag' },
+        ],
+        references: [
+          { tagId: 1, entityType: 'article', entityId: 10 },
+          { tagId: 2, entityType: 'article', entityId: 11 },
+        ],
+      }),
+    },
+    articles: {
+      getArticlesByIds: async (query) => {
+        articleQuery = query;
+        return [{ id: 10, title: 'Published article' }];
+      },
+    },
+  };
+
+  const { nodes, links } = await makeGetTagGraphUsecase({ dataAccess })();
+
+  assert.deepEqual(articleQuery, { ids: [10, 11], includeDrafts: false });
+  assert.equal(nodes.some((node) => node.id === 'article-10'), true);
+  assert.equal(nodes.some((node) => node.id === 'article-11'), false);
+  assert.equal(nodes.some((node) => node.id === 'tag-1'), true);
+  assert.equal(nodes.some((node) => node.id === 'tag-2'), false);
+  assert.equal(links.length, 1);
+});
