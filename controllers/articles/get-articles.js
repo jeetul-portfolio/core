@@ -25,7 +25,7 @@ function validateInputs({ Joi, ValidationError, page, pageSize, search, tag, inc
     page: Joi.number().integer().min(1).default(1),
     pageSize: Joi.number().integer().min(1).max(500).default(10),
     search: Joi.string().trim().allow('').default(''),
-    tag: Joi.string().trim().max(80).optional(),
+    tag: Joi.string().trim().max(80).allow('').optional(),
     includeDrafts: Joi.boolean().truthy('true').truthy('1').falsy('false').falsy('0').default(false),
   });
 
