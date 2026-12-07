@@ -23,6 +23,7 @@ const buildOAuthClientsDataAccess = require('./oauth-clients');
 const buildOAuthAuthorizationCodesDataAccess = require('./oauth-authorization-codes');
 const buildOAuthRefreshTokensDataAccess = require('./oauth-refresh-tokens');
 const mysql = require('mysql2/promise');
+const { withQueryTiming } = require('../utils/request-timing');
 
 module.exports = function buildDataAccess(dependencies) {
   const { config } = dependencies;
@@ -39,7 +40,7 @@ module.exports = function buildDataAccess(dependencies) {
 
   const dataAccessDependencies = {
     ...dependencies,
-    mysqlPool: pool,
+    mysqlPool: withQueryTiming(pool),
   };
 
   const gitProjects = buildGitProjectsDataAccess(dataAccessDependencies);
