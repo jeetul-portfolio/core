@@ -1,4 +1,4 @@
-
+const auditLogsRoutes = require('./audit-logs-routes');
 const sampleRoutes = require('./sample-routes');
 const gitRoutes = require('./git-routes');
 const articlesRoutes = require('./articles-routes');
@@ -28,35 +28,17 @@ function buildRoutes({ controller, express, middlewares }) {
   const userPreferences = userPreferencesRoutes({ controller, router: express.Router(), middlewares });
   const resumes = resumesRoutes({ controller, router: express.Router(), middlewares });
   const oauthClients = oauthClientsRoutes({ controller, router: express.Router(), middlewares });
+  const auditLogs = auditLogsRoutes({ controller, router: express.Router(), middlewares });
   const experiences = contentRecordsRoutes({
-    router: express.Router(),
-    middlewares,
-    controller: controller.experiencesController,
-    resource: 'experiences',
+    router: express.Router(), middlewares, controller: controller.experiencesController, resource: 'experiences',
   });
   const projects = contentRecordsRoutes({
-    router: express.Router(),
-    middlewares,
-    controller: controller.projectsController,
-    resource: 'projects',
+    router: express.Router(), middlewares, controller: controller.projectsController, resource: 'projects',
   });
 
   return {
-    sample,
-    git,
-    articles,
-    auth,
-    users,
-    roles,
-    profile,
-    skills,
-    categories,
-    tags,
-    userPreferences,
-    resumes,
-    oauthClients,
-    experiences,
-    projects,
+    sample, git, articles, auth, users, roles, profile, skills, categories, tags,
+    userPreferences, resumes, oauthClients, auditLogs, experiences, projects,
   };
 }
 
