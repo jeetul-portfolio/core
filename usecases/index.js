@@ -1,4 +1,4 @@
-
+const buildAuditLogsUsecase = require('./audit-logs');
 const buildSampleUsecase = require('./sample');
 const buildGitUsecase = require('./git');
 const buildArticlesUsecase = require('./articles');
@@ -21,24 +21,16 @@ const crypto = require('crypto');
 const { AuthenticationError, ForbiddenError } = require('../exceptions');
 
 module.exports = function(dependencies) {
-  // Build tags usecase first so syncEntityTags can be injected into other usecases
   const tagsUsecase = buildTagsUsecase(dependencies);
   const { syncEntityTags } = tagsUsecase;
   const depsWithSync = { ...dependencies, syncEntityTags };
 
   return {
-    sampleUsecase: {
-      getSampleData: buildSampleUsecase(dependencies),
-    },
+    sampleUsecase: { getSampleData: buildSampleUsecase(dependencies) },
     gitUsecase: buildGitUsecase(dependencies),
     articlesUsecase: buildArticlesUsecase(depsWithSync),
     authUsecase: buildAuthUsecase({
-      ...dependencies,
-      jwt,
-      bcrypt,
-      crypto,
-      AuthenticationError,
-      ForbiddenError,
+      ...dependencies, jwt, bcrypt, crypto, AuthenticationError, ForbiddenError,
     }),
     usersUsecase: buildUsersUsecase(dependencies),
     rolesUsecase: buildRolesUsecase(dependencies),
@@ -52,6 +44,6 @@ module.exports = function(dependencies) {
     projectsUsecase: buildProjectsUsecase(depsWithSync),
     oauthClientsUsecase: buildOAuthClientsUsecase(dependencies),
     oauthUsecase: buildOAuthUsecase({ ...dependencies, jwt, bcrypt, crypto }),
+    auditLogsUsecase: buildAuditLogsUsecase(dependencies),
   };
 };
-
