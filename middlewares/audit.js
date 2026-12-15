@@ -53,7 +53,7 @@ function makeAuditMiddleware({ dataAccess, logger }) {
         actorType: isInternal ? (headers['x-actor-type'] || 'MCP_CLIENT') : (userId ? 'HUMAN' : 'API_CLIENT'),
         actorId: isInternal ? (headers['x-actor-id'] || headers['x-mcp-client-name']) : userId,
         actorName: headers['x-actor-name'] || null,
-        principalUserId: (userId && /^\\d+$/.test(userId) ? userId : (isInternal ? headers['x-principal-user-id'] : null)) || null,
+        principalUserId: (userId && /^\d+$/.test(userId) ? userId : (isInternal ? headers['x-principal-user-id'] : null)) || null,
         source: isInternal ? 'MCP' : (userId ? 'ADMIN_UI' : 'API'),
         action: resource.module === 'ARTICLES' && resource.segments[resource.segments.length - 1] === 'publish' && String((req.body || {}).action || '').toLowerCase() === 'unpublish' ? 'UNPUBLISHED' : resolveAction(method, resource.segments),
         outcome: success ? 'SUCCESS' : (res.statusCode === 403 ? 'DENIED' : 'FAILURE'),
