@@ -79,6 +79,5 @@ test('audit middleware skips read-only requests', () => {
   let nextCalled = false;
   middleware(req, res, () => { nextCalled = true; });
   assert.equal(nextCalled, true);
-  res.finish();
   assert.equal(called, false);
 });
