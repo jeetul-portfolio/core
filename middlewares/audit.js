@@ -27,8 +27,9 @@ function resolveResource(pathname) {
 
 function resolveAction(method, segments) {
   const last = segments[segments.length - 1] || '';
+  if (last === 'login') return 'LOGIN';
+  if (last === 'logout') return 'LOGOUT';
   if (last === 'publish') return 'PUBLISHED';
-  if (method === 'POST' && last === 'unpublish') return 'UNPUBLISHED';
   if (method === 'POST') return 'CREATED';
   if (method === 'PUT' || method === 'PATCH') return 'UPDATED';
   if (method === 'DELETE') return 'DELETED';
@@ -54,7 +55,7 @@ function makeAuditMiddleware({ dataAccess, logger }) {
         actorName: headers['x-actor-name'] || null,
         principalUserId: userId && /^\d+$/.test(userId) ? userId : null,
         source: isInternal ? 'MCP' : (userId ? 'ADMIN_UI' : 'API'),
-        action: resolveAction(method, resource.segments),
+        action: resource.module === 'ARTICLES' && resource.segments[resource.segments.length - 1] === 'publish' && String((req.body || {}).action || '').toLowerCase() === 'unpublish' ? 'UNPUBLISHED' : resolveAction(method, resource.segments),
         outcome: success ? 'SUCCESS' : (res.statusCode === 403 ? 'DENIED' : 'FAILURE'),
         resourceType: resource.resourceType,
         resourceId: resource.resourceId,
@@ -70,7 +71,7 @@ function makeAuditMiddleware({ dataAccess, logger }) {
         mcpToolName: isInternal ? headers['x-mcp-tool-name'] : null,
         mcpToolCallId: isInternal ? headers['x-mcp-tool-call-id'] : null,
         requestId: headers['x-request-id'] || null,
-        traceId: headers['x-trace-id'] || null,
+        traceId: req.traceId || headers['x-trace-id'] || null,
         ipAddress: req.ip || null,
         userAgent: headers['user-agent'] || null,
         context: { method, path: String(req.originalUrl || req.url || '').split('?')[0], statusCode: res.statusCode },
