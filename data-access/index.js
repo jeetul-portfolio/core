@@ -1,4 +1,4 @@
-const buildAuditLogsDataAccess = require('./audit-logs');
+
 const { getSampleData } = require('./sample');
 const { getGreeting } = require('./greeting');
 const buildGitProjectsDataAccess = require('./git-projects');
@@ -22,11 +22,14 @@ const buildProjectsDataAccess = require('./projects');
 const buildOAuthClientsDataAccess = require('./oauth-clients');
 const buildOAuthAuthorizationCodesDataAccess = require('./oauth-authorization-codes');
 const buildOAuthRefreshTokensDataAccess = require('./oauth-refresh-tokens');
+const buildAuditLogsDataAccess = require('./audit-logs');
 const mysql = require('mysql2/promise');
 const { withQueryTiming } = require('../utils/request-timing');
 
 module.exports = function buildDataAccess(dependencies) {
   const { config } = dependencies;
+
+  // Create a MySQL connection pool using the config
   const pool = mysql.createPool({
     host: config.mysql.host,
     user: config.mysql.user,
@@ -36,32 +39,58 @@ module.exports = function buildDataAccess(dependencies) {
     port: config.mysql.port,
   });
 
-  const dataAccessDependencies = { ...dependencies, mysqlPool: withQueryTiming(pool) };
+  const dataAccessDependencies = {
+    ...dependencies,
+    mysqlPool: withQueryTiming(pool),
+  };
+
+  const gitProjects = buildGitProjectsDataAccess(dataAccessDependencies);
+  const gitCommits = buildGitCommitsDataAccess(dataAccessDependencies);
+  const articles = buildArticlesDataAccess(dataAccessDependencies);
+  const auth = buildAuthDataAccess(dataAccessDependencies);
+  const users = buildUsersDataAccess(dataAccessDependencies);
+  const roles = buildRolesDataAccess(dataAccessDependencies);
+  const userRoles = buildUserRolesDataAccess(dataAccessDependencies);
+  const profiles = buildProfilesDataAccess(dataAccessDependencies);
+  const skills = buildSkillsDataAccess(dataAccessDependencies);
+  const skillReferences = buildSkillReferencesDataAccess(dataAccessDependencies);
+  const categories = buildCategoriesDataAccess(dataAccessDependencies);
+  const skillCategories = buildSkillCategoriesDataAccess(dataAccessDependencies);
+  const tags = buildTagsDataAccess(dataAccessDependencies);
+  const tagReferences = buildTagReferencesDataAccess(dataAccessDependencies);
+  const userPreferences = buildUserPreferencesDataAccess(dataAccessDependencies);
+  const resumes = buildResumesDataAccess(dataAccessDependencies);
+  const experiences = buildExperiencesDataAccess(dataAccessDependencies);
+  const projects = buildProjectsDataAccess(dataAccessDependencies);
+  const oauthClients = buildOAuthClientsDataAccess(dataAccessDependencies);
+  const oauthAuthorizationCodes = buildOAuthAuthorizationCodesDataAccess(dataAccessDependencies);
+  const oauthRefreshTokens = buildOAuthRefreshTokensDataAccess(dataAccessDependencies);
+  const auditLogs = buildAuditLogsDataAccess(dataAccessDependencies);
 
   return {
     getSampleData: getSampleData(dataAccessDependencies),
     getGreeting: getGreeting(dataAccessDependencies),
-    gitProjects: buildGitProjectsDataAccess(dataAccessDependencies),
-    gitCommits: buildGitCommitsDataAccess(dataAccessDependencies),
-    articles: buildArticlesDataAccess(dataAccessDependencies),
-    auth: buildAuthDataAccess(dataAccessDependencies),
-    users: buildUsersDataAccess(dataAccessDependencies),
-    roles: buildRolesDataAccess(dataAccessDependencies),
-    userRoles: buildUserRolesDataAccess(dataAccessDependencies),
-    profiles: buildProfilesDataAccess(dataAccessDependencies),
-    skills: buildSkillsDataAccess(dataAccessDependencies),
-    skillReferences: buildSkillReferencesDataAccess(dataAccessDependencies),
-    categories: buildCategoriesDataAccess(dataAccessDependencies),
-    skillCategories: buildSkillCategoriesDataAccess(dataAccessDependencies),
-    tags: buildTagsDataAccess(dataAccessDependencies),
-    tagReferences: buildTagReferencesDataAccess(dataAccessDependencies),
-    userPreferences: buildUserPreferencesDataAccess(dataAccessDependencies),
-    resumes: buildResumesDataAccess(dataAccessDependencies),
-    experiences: buildExperiencesDataAccess(dataAccessDependencies),
-    projects: buildProjectsDataAccess(dataAccessDependencies),
-    oauthClients: buildOAuthClientsDataAccess(dataAccessDependencies),
-    oauthAuthorizationCodes: buildOAuthAuthorizationCodesDataAccess(dataAccessDependencies),
-    oauthRefreshTokens: buildOAuthRefreshTokensDataAccess(dataAccessDependencies),
-    auditLogs: buildAuditLogsDataAccess(dataAccessDependencies),
+    gitProjects,
+    gitCommits,
+    articles,
+    auth,
+    users,
+    roles,
+    userRoles,
+    profiles,
+    skills,
+    skillReferences,
+    categories,
+    skillCategories,
+    tags,
+    tagReferences,
+    userPreferences,
+    resumes,
+    experiences,
+    projects,
+    oauthClients,
+    oauthAuthorizationCodes,
+    oauthRefreshTokens,
+    auditLogs,
   };
 };
