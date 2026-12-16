@@ -17,6 +17,7 @@ app.use(express.json());
 // 2. Inject global middleware from your DI container
 app.use(container.globalMiddleware);
 app.use(container.responseTimeMiddleware);
+app.use(container.auditMiddleware);
 
 // 3. Serve uploaded resume files from the shared PVC
 app.use('/apis/core/assets/resume', express.static('/app/assets/resume'));

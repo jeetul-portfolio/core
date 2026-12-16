@@ -15,6 +15,7 @@ const buildExperiencesController = require('./experiences');
 const buildProjectsController = require('./projects');
 const buildOAuthController = require('./oauth');
 const buildOAuthClientsController = require('./oauth-clients');
+const buildAuditLogsController = require('./audit-logs');
 const crypto = require('crypto');
 const { formatResponse, formatError } = require('./response-formatter');
 
@@ -45,5 +46,6 @@ module.exports = function(dependencies) {
     projectsController: buildProjectsController(controllerDependencies),
     oauthClientsController: buildOAuthClientsController(controllerDependencies),
     oauthController: buildOAuthController(controllerDependencies),
+    auditLogsController: buildAuditLogsController(controllerDependencies),
   };
 };

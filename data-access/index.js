@@ -22,6 +22,7 @@ const buildProjectsDataAccess = require('./projects');
 const buildOAuthClientsDataAccess = require('./oauth-clients');
 const buildOAuthAuthorizationCodesDataAccess = require('./oauth-authorization-codes');
 const buildOAuthRefreshTokensDataAccess = require('./oauth-refresh-tokens');
+const buildAuditLogsDataAccess = require('./audit-logs');
 const mysql = require('mysql2/promise');
 const { withQueryTiming } = require('../utils/request-timing');
 
@@ -64,6 +65,7 @@ module.exports = function buildDataAccess(dependencies) {
   const oauthClients = buildOAuthClientsDataAccess(dataAccessDependencies);
   const oauthAuthorizationCodes = buildOAuthAuthorizationCodesDataAccess(dataAccessDependencies);
   const oauthRefreshTokens = buildOAuthRefreshTokensDataAccess(dataAccessDependencies);
+  const auditLogs = buildAuditLogsDataAccess(dataAccessDependencies);
 
   return {
     getSampleData: getSampleData(dataAccessDependencies),
@@ -89,5 +91,6 @@ module.exports = function buildDataAccess(dependencies) {
     oauthClients,
     oauthAuthorizationCodes,
     oauthRefreshTokens,
+    auditLogs,
   };
 };

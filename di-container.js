@@ -12,6 +12,7 @@ const routeRegistry = require('./route-registry');
 const jwt = require('jsonwebtoken');
 const makeAuthenticateMiddleware = require('./middlewares/authenticate');
 const makeAuthorizeMiddleware = require('./middlewares/authorize');
+const makeAuditMiddleware = require('./middlewares/audit');
 const { AuthenticationError, ForbiddenError } = require('./exceptions');
 
 // Create instances of dependencies
@@ -30,6 +31,8 @@ const authMiddlewares = {
   }),
 };
 
+const auditMiddleware = makeAuditMiddleware({ usecase, logger });
+
 const routes = buildRoutes({
   controller,
   express,
@@ -45,6 +48,7 @@ module.exports = {
   routes,
   globalMiddleware: middlewares.global,
   responseTimeMiddleware: middlewares.responseTime,
+  auditMiddleware,
   routeNotFoundMiddleware: middlewares.routeNotFound,
   registry,
   oauthRouter,

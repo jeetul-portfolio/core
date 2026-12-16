@@ -12,6 +12,7 @@ const tagsRoutes = require('./tags-routes');
 const userPreferencesRoutes = require('./user-preferences-routes');
 const resumesRoutes = require('./resumes-routes');
 const oauthClientsRoutes = require('./oauth-clients-routes');
+const auditLogsRoutes = require('./audit-logs-routes');
 const contentRecordsRoutes = require('./content-records-routes');
 
 function buildRoutes({ controller, express, middlewares }) {
@@ -28,6 +29,7 @@ function buildRoutes({ controller, express, middlewares }) {
   const userPreferences = userPreferencesRoutes({ controller, router: express.Router(), middlewares });
   const resumes = resumesRoutes({ controller, router: express.Router(), middlewares });
   const oauthClients = oauthClientsRoutes({ controller, router: express.Router(), middlewares });
+  const auditLogs = auditLogsRoutes({ controller, router: express.Router(), middlewares });
   const experiences = contentRecordsRoutes({
     router: express.Router(),
     middlewares,
@@ -55,6 +57,7 @@ function buildRoutes({ controller, express, middlewares }) {
     userPreferences,
     resumes,
     oauthClients,
+    auditLogs,
     experiences,
     projects,
   };

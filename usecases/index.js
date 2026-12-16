@@ -15,6 +15,7 @@ const buildExperiencesUsecase = require('./experiences');
 const buildProjectsUsecase = require('./projects');
 const buildOAuthUsecase = require('./oauth');
 const buildOAuthClientsUsecase = require('./oauth-clients');
+const buildAuditLogsUsecase = require('./audit-logs');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
@@ -52,6 +53,7 @@ module.exports = function(dependencies) {
     projectsUsecase: buildProjectsUsecase(depsWithSync),
     oauthClientsUsecase: buildOAuthClientsUsecase(dependencies),
     oauthUsecase: buildOAuthUsecase({ ...dependencies, jwt, bcrypt, crypto }),
+    auditLogsUsecase: buildAuditLogsUsecase(dependencies),
   };
 };
 

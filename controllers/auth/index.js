@@ -20,6 +20,8 @@ module.exports = function buildAuthController({ usecase, formatResponse, formatE
         userAgent: req.headers['user-agent'],
       });
 
+      // Login has no req.auth, so tell the audit middleware who signed in.
+      res.locals.auditUserId = data.user.id;
       setRefreshTokenCookie(res, data.refreshToken, config.auth);
 
       return formatResponse(res, {
